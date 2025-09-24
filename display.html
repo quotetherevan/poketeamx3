@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Team Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .team-display {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-end;
+            margin-top: 20px;
+        }
+        .team-member {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease-in-out;
+            background: #fff;
+            position: relative;
+        }
+        .team-member:hover {
+            transform: translateY(-5px);
+        }
+        .team-member img {
+            width: 150px;
+            height: 150px;
+            image-rendering: pixelated;
+        }
+        .team-member p {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-transform: capitalize;
+            color: #444;
+            margin: 10px 0 0;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 2px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+        }
+        .footer {
+            margin-top: 40px;
+            color: #777;
+            font-size: 0.9em;
+        }
+
+        /* Type Colors */
+        .type-badge.normal { background-color: #A8A77A; }
+        .type-badge.fire { background-color: #EE8130; }
+        .type-badge.water { background-color: #6390F0; }
+        .type-badge.electric { background-color: #F7D02C; }
+        .type-badge.grass { background-color: #7AC74C; }
+        .type-badge.ice { background-color: #96D9D6; }
+        .type-badge.fighting { background-color: #C22F2F; }
+        .type-badge.poison { background-color: #A33EA1; }
+        .type-badge.ground { background-color: #E2BF65; }
+        .type-badge.flying { background-color: #A98FF3; }
+        .type-badge.psychic { background-color: #F95587; }
+        .type-badge.bug { background-color: #A6B91A; }
+        .type-badge.rock { background-color: #B6A136; }
+        .type-badge.ghost { background-color: #735797; }
+        .type-badge.dragon { background-color: #6F35FC; }
+        .type-badge.dark { background-color: #705746; }
+        .type-badge.steel { background-color: #B7B7CE; }
+        .type-badge.fairy { background-color: #D685AD; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="team-display" class="team-display">
+        <p>No Pokémon selected. Please build a team on the controller page.</p>
+    </div>
+</div>
+
+<script>
+    const teamDisplayDiv = document.getElementById('team-display');
+    const pokemonShowdownBaseUrl = 'https://play.pokemonshowdown.com/sprites/ani/';
+
+    function updateTeamDisplay() {
+        const team = JSON.parse(localStorage.getItem('pokemonTeam'));
+        teamDisplayDiv.innerHTML = '';
+
+        if (!team || team.every(slot => slot === null)) {
+            teamDisplayDiv.innerHTML = '<p>No Pokémon selected. Please build a team on the controller page.</p>';
+            return;
+        }
+
+        team.forEach(pokemon => {
+            if (pokemon) {
+                const teamMemberDiv = document.createElement('div');
+                teamMemberDiv.className = 'team-member';
+
+                const img = document.createElement('img');
+                
+                const gifName = pokemon.name.replace(/charizard-mega-x|charizard-mega-y|mewtwo-mega-x|mewtwo-mega-y/g, match => match.replace(/-/g, ''));
+                const gifUrl = `${pokemonShowdownBaseUrl}${gifName}.gif`;
+
+                img.src = gifUrl;
+                img.alt = pokemon.name;
+
+                img.onerror = () => {
+                    img.src = pokemon.img;
+                    img.onerror = null;
+                };
+
+                const nameParagraph = document.createElement('p');
+                nameParagraph.textContent = pokemon.name;
+
+                teamMemberDiv.appendChild(img);
+                teamMemberDiv.appendChild(nameParagraph);
+
+                if (pokemon.types) {
+                    const typesDiv = document.createElement('div');
+                    pokemon.types.forEach(type => {
+                        const typeBadge = document.createElement('span');
+                        typeBadge.className = `type-badge ${type}`;
+                        typeBadge.textContent = type;
+                        typesDiv.appendChild(typeBadge);
+                    });
+                    teamMemberDiv.appendChild(typesDiv);
+                }
+
+                teamDisplayDiv.appendChild(teamMemberDiv);
+            }
+        });
+    }
+
+    updateTeamDisplay();
+
+    window.addEventListener('storage', updateTeamDisplay);
+</script>
+
+</body>
+</html>
